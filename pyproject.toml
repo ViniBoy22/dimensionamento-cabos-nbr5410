@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "cabos5410"
+version = "0.1.0"
+description = "Dimensionamento de condutores de baixa tensão conforme a NBR 5410"
+readme = "README.md"
+requires-python = ">=3.9"
+license = { text = "MIT" }
+authors = [{ name = "Vinicius" }]
+keywords = ["nbr5410", "engenharia elétrica", "dimensionamento de cabos", "baixa tensão"]
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Natural Language :: Portuguese (Brazilian)",
+    "Topic :: Scientific/Engineering",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7"]
+
+[project.scripts]
+cabos5410 = "cabos5410.cli:main"
+
+[project.urls]
+Repository = "https://github.com/ViniBoy22/dimensionamento-cabos-nbr5410"
+Issues = "https://github.com/ViniBoy22/dimensionamento-cabos-nbr5410/issues"
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]
