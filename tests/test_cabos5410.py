@@ -156,3 +156,25 @@ def test_resultado_inclui_neutro_e_pe():
     assert r.secao == 70
     assert r.secao_neutro == 35
     assert r.secao_pe == 35
+
+
+# --- condutores em paralelo -----------------------------------------------------
+
+def test_paralelo_reduz_secao_por_condutor():
+    um = dimensionar(Circuito(corrente=400, comprimento_m=40, tensao=380, metodo="C", isolacao="XLPE"))
+    dois = dimensionar(Circuito(corrente=400, comprimento_m=40, tensao=380, metodo="C",
+                                isolacao="XLPE", condutores_por_fase=2))
+    assert dois.secao < um.secao
+    assert dois.iz >= 400
+    assert dois.fator_agrupamento == fator_agrupamento(2)
+
+
+def test_paralelo_no_resumo():
+    r = dimensionar(Circuito(corrente=400, comprimento_m=40, tensao=380, metodo="C",
+                             isolacao="XLPE", condutores_por_fase=2))
+    assert "2 x" in r.resumo()
+
+
+def test_paralelo_invalido():
+    with pytest.raises(ValueError):
+        dimensionar(Circuito(corrente=100, comprimento_m=10, tensao=380, condutores_por_fase=0))

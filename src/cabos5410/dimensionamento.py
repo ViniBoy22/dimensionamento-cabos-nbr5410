@@ -21,7 +21,8 @@ class Circuito:
     metodo: str = "B1"
     isolacao: str = "PVC"
     temperatura: float | None = None  # ambiente (ar) ou solo (método D); padrão = referência
-    circuitos_agrupados: int = 1
+    circuitos_agrupados: int = 1     # circuitos no agrupamento, contando este uma vez
+    condutores_por_fase: int = 1     # condutores em paralelo por fase
     arranjo: str = "feixe"
     fp: float = 0.92
     reatancia_ohm_km: float = 0.08
@@ -43,10 +44,16 @@ class Resultado:
     secoes_por_criterio: dict = field(default_factory=dict)
     secao_neutro: float | None = None
     secao_pe: float | None = None
+    condutores_por_fase: int = 1
+
+    def _formacao(self) -> str:
+        if self.condutores_por_fase == 1:
+            return f"{self.secao:g} mm²"
+        return f"{self.condutores_por_fase} x {self.secao:g} mm² por fase"
 
     def resumo(self) -> str:
         linhas = [
-            f"Seção escolhida: {self.secao:g} mm² (critério determinante: {self.criterio})",
+            f"Seção escolhida: {self._formacao()} (critério determinante: {self.criterio})",
             f"Capacidade corrigida Iz: {self.iz:.1f} A",
             f"Queda de tensão: {self.queda_pct:.2f} %",
             f"Fatores: temperatura {self.fator_temperatura:.2f} | agrupamento {self.fator_agrupamento:.2f}",
@@ -70,7 +77,12 @@ def dimensionar(c: Circuito) -> Resultado:
     temp_ref = 20 if c.metodo.upper() == "D" else 30
     temperatura = temp_ref if c.temperatura is None else c.temperatura
     ft = fator_temperatura(temperatura, iso, c.metodo)
-    fa = fator_agrupamento(c.circuitos_agrupados, c.arranjo)
+    n = c.condutores_por_fase
+    if n < 1:
+        raise ValueError("condutores_por_fase deve ser pelo menos 1")
+    # Cada conjunto de condutores em paralelo conta como um circuito no agrupamento.
+    fa = fator_agrupamento(c.circuitos_agrupados + n - 1, c.arranjo)
+    i_cond = c.corrente / n  # corrente em cada condutor
     ncc = _condutores_carregados(c.sistema)
     temp_condutor = ISOLACOES[iso]["temp_max"]
 
@@ -84,12 +96,12 @@ def dimensionar(c: Circuito) -> Resultado:
         raise ValueError(f"Nenhuma seção até {SECOES[-1]} mm² atende ao critério '{nome}'")
 
     primeira(
-        lambda s: capacidade_conducao(s, c.metodo, iso, ncc) * ft * fa >= c.corrente,
+        lambda s: capacidade_conducao(s, c.metodo, iso, ncc) * ft * fa >= i_cond,
         "capacidade de condução",
     )
     primeira(
         lambda s: queda_tensao_percentual(
-            c.corrente, c.comprimento_m, s, c.tensao, c.sistema, c.fp,
+            i_cond, c.comprimento_m, s, c.tensao, c.sistema, c.fp,
             c.reatancia_ohm_km, temp_condutor,
         ) <= c.queda_max_pct,
         "queda de tensão",
@@ -99,13 +111,15 @@ def dimensionar(c: Circuito) -> Resultado:
         primeira(lambda s: s >= s_min, "curto-circuito")
 
     criterio, secao = max(criterios.items(), key=lambda kv: kv[1])
-    iz = capacidade_conducao(secao, c.metodo, iso, ncc) * ft * fa
+    iz = capacidade_conducao(secao, c.metodo, iso, ncc) * ft * fa * n
     queda = queda_tensao_percentual(
-        c.corrente, c.comprimento_m, secao, c.tensao, c.sistema, c.fp,
+        i_cond, c.comprimento_m, secao, c.tensao, c.sistema, c.fp,
         c.reatancia_ohm_km, temp_condutor,
     )
     neutro = secao_neutro(secao, c.sistema, c.taxa_terceira_harmonica_pct)
     return Resultado(
         secao, criterio, iz, queda, ft, fa, criterios,
-        secao_neutro=neutro, secao_pe=secao_pe(secao),
+        secao_neutro=neutro, condutores_por_fase=n,
+        # Com fases em paralelo, o PE é dimensionado pela seção total da fase (conservador).
+        secao_pe=secao_pe(secao * n),
     )

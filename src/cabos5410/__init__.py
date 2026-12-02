@@ -11,7 +11,7 @@ from .fatores import fator_agrupamento, fator_temperatura
 from .neutro_pe import secao_neutro, secao_pe
 from .tabelas import SECOES, capacidade_conducao
 
-__version__ = "0.2.0"
+__version__ = "0.3.0"
 
 __all__ = [
     "Circuito", "Resultado", "dimensionar",

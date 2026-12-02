@@ -1,5 +1,9 @@
 # Changelog
 
+## 0.3.0
+- Condutores em paralelo por fase (`condutores_por_fase`, CLI `--paralelo`): corrente dividida entre os condutores,
+  cada condutor em paralelo conta como um circuito no agrupamento, PE pela seção total.
+
 ## 0.2.0
 - Seção do condutor neutro, com redução pela Tabela 48 quando a 3ª harmônica não passa de 15 %.
 - Seção mínima do condutor de proteção (PE) pela Tabela 58.

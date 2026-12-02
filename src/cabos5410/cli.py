@@ -21,6 +21,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--isolacao", default="PVC", help="PVC, EPR ou XLPE")
     p.add_argument("--temperatura", type=float, help="temperatura ambiente ou do solo (°C)")
     p.add_argument("--agrupados", type=int, default=1, help="número de circuitos agrupados")
+    p.add_argument("--paralelo", type=int, default=1, help="condutores em paralelo por fase")
     p.add_argument("--arranjo", default="feixe", choices=["feixe", "camada_parede"])
     p.add_argument("--fp", type=float, default=0.92, help="fator de potência")
     p.add_argument("--queda-max", type=float, default=4.0, help="queda de tensão máxima (%%)")
@@ -35,7 +36,7 @@ def main(argv: list[str] | None = None) -> int:
             corrente=a.corrente, comprimento_m=a.comprimento, tensao=a.tensao,
             sistema=a.sistema, metodo=a.metodo, isolacao=a.isolacao,
             temperatura=a.temperatura, circuitos_agrupados=a.agrupados,
-            arranjo=a.arranjo, fp=a.fp, queda_max_pct=a.queda_max, tipo=a.tipo,
+            arranjo=a.arranjo, condutores_por_fase=a.paralelo, fp=a.fp, queda_max_pct=a.queda_max, tipo=a.tipo,
             icc_a=a.icc, tempo_curto_s=a.tempo_curto,
             taxa_terceira_harmonica_pct=a.harmonica,
         ))

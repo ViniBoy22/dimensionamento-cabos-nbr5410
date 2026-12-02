@@ -15,7 +15,7 @@ Escolhe a menor seção que atende, ao mesmo tempo, a:
 Também verifica a **coordenação condutor × proteção** (`Ib ≤ In ≤ Iz` e `I2 ≤ 1,45·Iz`) e indica a seção do
 **neutro** (com redução pela Tabela 48 quando permitida) e do **condutor de proteção (PE)**.
 
-> ⚠️ **Status: versão 0.2 (alfa).** Os valores de tabela ainda estão em conferência contra o texto da norma
+> ⚠️ **Status: versão 0.3 (alfa).** Os valores de tabela ainda estão em conferência contra o texto da norma
 > (veja [docs/VERIFICACAO.md](docs/VERIFICACAO.md)). Use como apoio, não como substituto da memória de cálculo
 > assinada por um profissional habilitado.
 
@@ -76,13 +76,15 @@ Funções avulsas: `capacidade_conducao`, `fator_temperatura`, `fator_agrupament
 | Seções | 0,5 a 300 mm² |
 | Sistemas | Monofásico, bifásico, trifásico |
 | Agrupamento | Feixe (métodos A–F) e camada única em parede (método C) |
+| Paralelo | Vários condutores por fase (`condutores_por_fase` / `--paralelo`) |
 
 ## Limitações conhecidas
 
 - Ainda não há condutores de **alumínio** nem métodos **E, F e G** (bandejas perfuradas, leitos).
 - A queda de tensão usa resistência CC corrigida pela temperatura, sem efeito pelicular,
   e uma reatância padrão de 0,08 Ω/km (ajustável).
-- Não trata harmônicas no neutro nem circuitos em paralelo.
+- Não trata o dimensionamento do neutro com harmônicas acima de 33 %.
+- Com condutores em paralelo, o critério de curto-circuito considera a corrente de curto total em cada condutor (conservador).
 
 Essas são boas oportunidades de contribuição — veja o [roadmap](docs/ROADMAP.md).
 
