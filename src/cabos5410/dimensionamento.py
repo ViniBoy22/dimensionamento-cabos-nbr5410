@@ -6,6 +6,7 @@ from dataclasses import dataclass, field
 
 from .eletrica import queda_tensao_percentual, secao_minima_curto
 from .fatores import fator_agrupamento, fator_temperatura
+from .neutro_pe import secao_neutro, secao_pe
 from .tabelas import ISOLACOES, SECOES, capacidade_conducao, normalizar_isolacao
 
 SECAO_MINIMA = {"iluminacao": 1.5, "forca": 2.5, "sinalizacao": 0.5}
@@ -28,6 +29,7 @@ class Circuito:
     tipo: str = "forca"             # "forca", "iluminacao" ou "sinalizacao"
     icc_a: float | None = None      # corrente de curto presumida (A)
     tempo_curto_s: float | None = None
+    taxa_terceira_harmonica_pct: float = 0.0
 
 
 @dataclass
@@ -39,6 +41,8 @@ class Resultado:
     fator_temperatura: float
     fator_agrupamento: float
     secoes_por_criterio: dict = field(default_factory=dict)
+    secao_neutro: float | None = None
+    secao_pe: float | None = None
 
     def resumo(self) -> str:
         linhas = [
@@ -46,6 +50,7 @@ class Resultado:
             f"Capacidade corrigida Iz: {self.iz:.1f} A",
             f"Queda de tensão: {self.queda_pct:.2f} %",
             f"Fatores: temperatura {self.fator_temperatura:.2f} | agrupamento {self.fator_agrupamento:.2f}",
+            f"Neutro: {self.secao_neutro:g} mm² | PE: {self.secao_pe:g} mm²",
             "Seção mínima por critério:",
         ]
         linhas += [f"  - {k}: {v:g} mm²" for k, v in self.secoes_por_criterio.items()]
@@ -99,4 +104,8 @@ def dimensionar(c: Circuito) -> Resultado:
         c.corrente, c.comprimento_m, secao, c.tensao, c.sistema, c.fp,
         c.reatancia_ohm_km, temp_condutor,
     )
-    return Resultado(secao, criterio, iz, queda, ft, fa, criterios)
+    neutro = secao_neutro(secao, c.sistema, c.taxa_terceira_harmonica_pct)
+    return Resultado(
+        secao, criterio, iz, queda, ft, fa, criterios,
+        secao_neutro=neutro, secao_pe=secao_pe(secao),
+    )

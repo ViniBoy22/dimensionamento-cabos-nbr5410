@@ -12,9 +12,10 @@ Escolhe a menor seção que atende, ao mesmo tempo, a:
 - **queda de tensão** máxima admitida;
 - **curto-circuito** (critério térmico, `S ≥ I·√t / k`), quando informado.
 
-Também verifica a **coordenação condutor × proteção** (`Ib ≤ In ≤ Iz` e `I2 ≤ 1,45·Iz`).
+Também verifica a **coordenação condutor × proteção** (`Ib ≤ In ≤ Iz` e `I2 ≤ 1,45·Iz`) e indica a seção do
+**neutro** (com redução pela Tabela 48 quando permitida) e do **condutor de proteção (PE)**.
 
-> ⚠️ **Status: versão 0.1 (alfa).** Os valores de tabela ainda estão em conferência contra o texto da norma
+> ⚠️ **Status: versão 0.2 (alfa).** Os valores de tabela ainda estão em conferência contra o texto da norma
 > (veja [docs/VERIFICACAO.md](docs/VERIFICACAO.md)). Use como apoio, não como substituto da memória de cálculo
 > assinada por um profissional habilitado.
 
@@ -39,6 +40,7 @@ Seção escolhida: 50 mm² (critério determinante: capacidade de condução)
 Capacidade corrigida Iz: 128.7 A
 Queda de tensão: 2.12 %
 Fatores: temperatura 0.91 | agrupamento 0.79
+Neutro: 25 mm² | PE: 25 mm²
 Seção mínima por critério:
   - seção mínima: 2.5 mm²
   - capacidade de condução: 50 mm²
@@ -61,7 +63,8 @@ verifica_sobrecarga(ib=120, in_=125, iz=r.iz)  # True
 ```
 
 Funções avulsas: `capacidade_conducao`, `fator_temperatura`, `fator_agrupamento`,
-`queda_tensao_percentual`, `resistencia`, `secao_minima_curto`, `verifica_sobrecarga`.
+`queda_tensao_percentual`, `resistencia`, `secao_minima_curto`, `verifica_sobrecarga`,
+`secao_neutro`, `secao_pe`.
 
 ## O que está coberto
 

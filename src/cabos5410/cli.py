@@ -26,6 +26,7 @@ def main(argv: list[str] | None = None) -> int:
     p.add_argument("--queda-max", type=float, default=4.0, help="queda de tensão máxima (%%)")
     p.add_argument("--tipo", default="forca", choices=["forca", "iluminacao", "sinalizacao"])
     p.add_argument("--icc", type=float, help="corrente de curto presumida (A)")
+    p.add_argument("--harmonica", type=float, default=0.0, help="taxa de 3ª harmônica (%%) para o neutro")
     p.add_argument("--tempo-curto", type=float, help="tempo de atuação da proteção (s)")
     a = p.parse_args(argv)
 
@@ -36,6 +37,7 @@ def main(argv: list[str] | None = None) -> int:
             temperatura=a.temperatura, circuitos_agrupados=a.agrupados,
             arranjo=a.arranjo, fp=a.fp, queda_max_pct=a.queda_max, tipo=a.tipo,
             icc_a=a.icc, tempo_curto_s=a.tempo_curto,
+            taxa_terceira_harmonica_pct=a.harmonica,
         ))
     except ValueError as e:
         print(f"Erro: {e}", file=sys.stderr)

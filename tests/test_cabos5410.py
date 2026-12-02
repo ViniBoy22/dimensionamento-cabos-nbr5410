@@ -123,3 +123,36 @@ def test_dimensionamento_com_fatores():
 def test_cli(capsys):
     assert main(["--corrente", "60", "--comprimento", "10", "--tensao", "380"]) == 0
     assert "16 mm²" in capsys.readouterr().out
+
+
+# --- neutro e PE --------------------------------------------------------------
+
+from cabos5410 import secao_neutro, secao_pe
+
+
+@pytest.mark.parametrize("fase,pe", [(2.5, 2.5), (16, 16), (25, 16), (35, 16), (50, 25), (185, 95), (300, 150)])
+def test_secao_pe(fase, pe):
+    assert secao_pe(fase) == pe
+
+
+def test_neutro_igual_a_fase_ate_25():
+    assert secao_neutro(25, "tri") == 25
+    assert secao_neutro(95, "mono") == 95
+
+
+def test_neutro_reduzido():
+    assert secao_neutro(95, "tri") == 50
+    assert secao_neutro(95, "tri", taxa_terceira_harmonica_pct=20) == 95
+    assert secao_neutro(95, "tri", neutro_protegido=False) == 95
+
+
+def test_neutro_harmonica_alta():
+    with pytest.raises(ValueError):
+        secao_neutro(95, "tri", taxa_terceira_harmonica_pct=40)
+
+
+def test_resultado_inclui_neutro_e_pe():
+    r = dimensionar(Circuito(corrente=200, comprimento_m=30, tensao=380, metodo="C", isolacao="XLPE"))
+    assert r.secao == 70
+    assert r.secao_neutro == 35
+    assert r.secao_pe == 35
